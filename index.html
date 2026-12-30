@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>陪玩工作台</title>
+<style>
+:root{color-scheme:light dark;--bg:#dfe7ee;--surface:#f4f8fb;--surface2:#e6eef5;--text:#12202e;--dim:#52687c;--border:#c3d2df;--accent:#0891b2;--on-accent:#fff;--gold:#9a6b00;--gold-bright:#f5c542;--danger:#d90442;--good:#15803d;--hero-bg:#0b1220;--hero-surface:#141f31;--hero-text:#e8eef4;--hero-dim:#9fb0c2;--cyan:#22d3ee}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0f14;--surface:#151c24;--surface2:#1b2530;--text:#e8eef4;--dim:#9fb0c2;--border:#2b3948;--accent:#22d3ee;--on-accent:#04222b;--gold:#f5c542;--danger:#fb7185;--good:#4ade80;--hero-bg:#0d1626;--hero-surface:#16233a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:2.25rem}input{min-height:2.75rem}
+.wrap{width:100%;max-width:42rem;margin:0 auto;padding:0 .75rem 2.5rem}
+.font-display{font-family:"ZCOOL QingKe HuangYou","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.02em;font-weight:700}
+.tnum{font-variant-numeric:tabular-nums}.dim{color:var(--dim)}.danger{color:var(--danger)}.gold{color:var(--gold)}.accent{color:var(--accent)}.good{color:var(--good)}
+.hero{overflow:hidden;border-radius:0 0 1.5rem 1.5rem;background:var(--hero-bg);color:var(--hero-text);padding:1rem 1rem 1.25rem;box-shadow:0 10px 25px rgba(0,0,0,.18)}
+@media(min-width:640px){.hero{border-radius:1.5rem;margin-top:.75rem}.wrap{padding:0 1rem 2.5rem}}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;font-size:.75rem}.chip{border-radius:999px;background:var(--hero-surface);padding:.35rem .65rem}.chip.c{color:var(--cyan)}.chip.g{color:var(--gold-bright)}.chip.d{color:var(--hero-dim)}
+.hero-note{margin:.75rem 0 0;font-size:.75rem;line-height:1.6;color:var(--hero-dim)}
+.progress-label{margin:1rem 0 0;font-size:.875rem;color:var(--hero-dim)}
+.bigrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;margin-top:.25rem}.big{font-size:3rem;line-height:1;color:#fff}.of{font-size:1.125rem;color:var(--hero-dim)}.pct{font-size:1.5rem;color:var(--gold-bright)}
+.bar{margin-top:1rem;height:1rem;overflow:hidden;border-radius:999px;background:var(--hero-surface)}.bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--gold-bright));transition:width .5s}
+.remain{margin:.75rem 0 0;font-size:1rem;line-height:1.6}.remain .dim2{color:var(--hero-dim)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1.25rem 0 0;text-align:center}
+.stat{border-radius:1rem;background:var(--hero-surface);padding:.75rem .25rem}.stat dt{font-size:.75rem;color:var(--hero-dim)}.stat dd{margin:0}.stat .v{font-size:1.35rem;line-height:1.2;margin-top:.25rem;overflow-wrap:anywhere}.stat .v small{font-size:.8rem;color:var(--hero-dim);margin-left:.1rem}.stat .s{font-size:.72rem;color:var(--hero-dim);margin-top:.25rem;line-height:1.4}
+@media(max-width:380px){.stat .v{font-size:1.05rem}.big{font-size:2.5rem}}
+.primary{width:100%;border:0;border-radius:1rem;background:var(--cyan);color:#04222b;padding:.85rem;font-size:1.125rem;font-weight:800;margin-top:1.25rem}
+.primary:active,.navbtn:active{opacity:.8}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-top:.75rem;text-align:center;font-size:.8rem}
+.navbtn{border:0;border-radius:.75rem;background:var(--hero-surface);color:var(--hero-text);padding:.65rem .1rem;font-weight:600}
+.card{margin-top:.75rem;border-radius:1.5rem;background:var(--surface);padding:1rem;scroll-margin-top:.75rem}
+.card.danger-border{border:1px solid var(--danger)}.card.gold-border{border:1px solid var(--gold)}.card.accent-border{border:2px solid var(--accent)}
+h2{font-size:1.25rem;margin:0}.sub{font-size:1rem;font-weight:400;color:var(--dim);margin-left:.5rem}
+.notice{margin-top:.75rem;display:flex;gap:.5rem;align-items:flex-start;border:1px solid var(--border);border-radius:1rem;background:var(--surface);padding:.75rem 1rem;font-size:.875rem;line-height:1.6}
+.notice.success{border-color:var(--accent)}.notice.error{border-color:var(--danger);color:var(--danger)}.notice p{flex:1;margin:0}
+.iconbtn{border:0;background:none;padding:.25rem .5rem;color:var(--dim);font-size:1rem;line-height:1}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.toggle{width:100%;border:0;background:none;text-align:left;padding:0;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.chev{display:inline-block;transition:transform .2s;font-size:1.1rem;color:var(--dim)}.chev.open{transform:rotate(180deg)}
+.lead{margin:.35rem 0 0;font-size:.875rem;line-height:1.65;color:var(--dim)}
+.tagrow{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.75rem;font-size:.75rem;font-weight:700}
+.tag{border-radius:999px;padding:.3rem .65rem;border:1px solid var(--danger);color:var(--danger)}.tag.goldtag{border-color:var(--gold);color:var(--gold)}
+.grouptitle{font-size:1rem;margin:1rem 0 0}.grouptitle:first-child{margin-top:.75rem}
+.rulelist{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.4rem}
+.rule{display:flex;gap:.5rem;align-items:flex-start;border-radius:.75rem;background:var(--surface2);padding:.55rem .75rem;font-size:.875rem;line-height:1.65}
+.rule .mark{flex-shrink:0;margin-top:.05rem}.fine{display:inline-block;margin-left:.5rem;border-radius:999px;background:var(--danger);color:#fff;padding:.1rem .55rem;font-size:.75rem;font-weight:800;vertical-align:middle;white-space:nowrap}
+.foot-note{font-size:.75rem;line-height:1.65;color:var(--dim);margin:.75rem 0 0}
+label.flabel,.flabel{display:block;font-size:.875rem;font-weight:600;margin-bottom:.35rem}
+input[type=date],input[type=text],input:not([type]){width:100%;border:1px solid var(--border);border-radius:.75rem;background:var(--surface2);padding:.6rem .75rem}
+form .field{margin-top:1rem}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+@media(max-width:520px){.grid3{grid-template-columns:1fr}}
+.pillrow{display:flex;flex-wrap:wrap;gap:.4rem}
+.pill{border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--dim);padding:.5rem .9rem;font-size:.875rem;font-weight:700}
+.pill.sel{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.pill.variant.sel{border-color:var(--gold);background:var(--surface2);color:var(--gold)}
+.typegrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.typebtn{border:1px solid var(--border);border-radius:1rem;background:var(--surface2);padding:.65rem .75rem;text-align:left;opacity:.78;line-height:1.5}
+.typebtn.sel{border-color:var(--accent);opacity:1}.typebtn .t{display:block;font-weight:800}.typebtn.sel .t{color:var(--accent)}.typebtn .d{display:block;font-size:.75rem;color:var(--dim);margin-top:.15rem}.typebtn .p{display:block;font-size:.875rem;margin-top:.25rem}
+.readonly{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border:1px solid var(--border);border-radius:.75rem;background:var(--surface2);padding:.6rem .75rem;min-height:2.75rem}
+.readonly .v{font-size:1.125rem;white-space:nowrap}.readonly .s{font-size:.68rem;color:var(--dim);white-space:nowrap}
+.stepper{display:flex;gap:.4rem;align-items:stretch}.stepper button{border:1px solid var(--border);border-radius:.75rem;background:var(--surface2);padding:0 .8rem;font-size:1.1rem}
+.stepper .val{flex:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:.75rem;background:var(--surface2);padding:.6rem .4rem;font-size:1.125rem;white-space:nowrap;min-width:0}
+.calcbox{border-radius:1rem;background:var(--surface2);padding:.75rem .9rem;margin-top:1rem;font-size:.875rem;line-height:1.65}.calcbox p{margin:0}.calcbox .small{font-size:.75rem;color:var(--dim);margin-top:.25rem}
+.linkbtn{margin-top:.5rem;border:1px solid var(--accent);border-radius:999px;background:none;color:var(--accent);padding:.4rem .9rem;font-size:.875rem;font-weight:600}
+.reviewgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.reviewbtn{border:1px solid var(--border);border-radius:.75rem;background:var(--surface2);color:var(--dim);padding:.6rem .5rem}
+.reviewbtn.sel{border-color:var(--gold);color:var(--gold);font-weight:800}
+.err{border-radius:.75rem;background:var(--surface2);color:var(--danger);padding:.6rem .75rem;font-size:.875rem;margin-top:1rem;line-height:1.6}
+.btnrow{display:flex;gap:.5rem;margin-top:1rem}.submit{flex:1;border:0;border-radius:1rem;background:var(--accent);color:var(--on-accent);padding:.75rem;font-size:1.125rem;font-weight:800}.cancel{border:1px solid var(--border);border-radius:1rem;background:none;color:var(--dim);padding:.75rem 1.25rem}
+.pricelist{list-style:none;margin:.4rem 0 0;padding:0;border:1px solid var(--border);border-radius:1rem;overflow:hidden}
+.pricelist li{padding:.65rem .9rem}.pricelist li+li{border-top:1px solid var(--border)}
+.prow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;align-items:baseline}.pdesc{font-size:.75rem;color:var(--dim);line-height:1.6;margin:.15rem 0 0}
+.plainlist{margin:.75rem 0 0;padding-left:1.1rem;font-size:.875rem;line-height:1.7;color:var(--dim);display:grid;gap:.35rem}
+.detailbox{border:1px solid var(--border);border-radius:1rem;padding:.75rem .9rem;margin-top:1rem}
+.checklist{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.4rem;font-size:.875rem;line-height:1.65}.checklist li{display:flex;gap:.5rem}.checklist .mark{flex-shrink:0;margin-top:.05rem}
+.people{display:grid;gap:.75rem;margin-top:.75rem}@media(min-width:640px){.people{grid-template-columns:1fr 1fr}}
+.personcat{border:2px solid var(--good);border-radius:1rem;background:var(--surface2);padding:.75rem .9rem}.personcat.bad{border-color:var(--danger)}
+.personcat h3{margin:0;font-size:1.125rem}.personcat .hint{font-size:.75rem;color:var(--dim);margin:.15rem 0 0}
+.empty{margin-top:.75rem;border-radius:.75rem;background:var(--surface);padding:.75rem;text-align:center;font-size:.875rem;color:var(--dim);line-height:1.65}
+.person{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.5rem}.person li{border-radius:.75rem;background:var(--surface);padding:.65rem .75rem}
+.prow2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;align-items:baseline}.pnote{font-size:.875rem;color:var(--dim);line-height:1.6;margin:.25rem 0 0}
+.smallbtns{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+.smallbtn{border:1px solid var(--border);border-radius:999px;background:var(--surface);padding:.4rem .9rem;font-size:.875rem}.smallbtn.dangerbtn{color:var(--danger)}.smallbtn.accentbtn{border-color:var(--accent);color:var(--accent);font-weight:600}
+.addperson{width:100%;margin-top:.6rem;border:1px solid var(--good);border-radius:.75rem;background:var(--surface);color:var(--good);padding:.6rem;font-size:.875rem;font-weight:800}.addperson.bad{border-color:var(--danger);color:var(--danger)}
+.confirmbox{margin-top:.6rem;border-radius:.75rem;background:var(--surface2);padding:.65rem .75rem;font-size:.875rem;line-height:1.6}.confirmbox p{margin:0}
+.confirmdel{border:0;border-radius:999px;background:var(--danger);color:#fff;padding:.5rem 1rem;font-size:.875rem;font-weight:800}.keepbtn{border:1px solid var(--border);border-radius:999px;background:none;padding:.5rem 1rem;font-size:.875rem}
+.personform{margin-top:.75rem;border:2px solid var(--accent);border-radius:1rem;background:var(--surface2);padding:.9rem}
+.personform input{background:var(--surface)}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.catbtn{border:1px solid var(--border);border-radius:.75rem;background:var(--surface);color:var(--dim);padding:.6rem .5rem;font-size:.875rem;font-weight:800}
+.catbtn.sel-good{border-color:var(--good);color:var(--good)}.catbtn.sel-bad{border-color:var(--danger);color:var(--danger)}
+.subtoggle{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:.75rem;background:var(--surface2);padding:.6rem .9rem;text-align:left;font-size:.875rem;font-weight:600;margin-top:.75rem}
+.deletedlist{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.5rem}
+.deletedlist li{border:1px dashed var(--border);border-radius:.75rem;padding:.65rem .9rem;opacity:.8}
+.strike{text-decoration:line-through}
+table{width:100%;border-collapse:collapse;font-size:.875rem}.tablewrap{margin-top:1rem;border:1px solid var(--border);border-radius:1rem;overflow:hidden}
+th{background:var(--surface2);color:var(--dim);text-align:left;font-weight:600;padding:.5rem .6rem}td{padding:.65rem .6rem;border-top:1px solid var(--border);vertical-align:top}
+th.r,td.r{text-align:right}.cellsub{display:block;font-size:.75rem;color:var(--dim);font-weight:400;margin-top:.15rem;line-height:1.5}
+.dailyrow{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-top:1rem}
+.dailyval{width:6rem;text-align:center;font-size:1.5rem}
+.summarybox{margin-top:1rem;border-radius:1rem;background:var(--surface2);padding:.75rem 1rem;font-size:1rem;line-height:1.7}.summarybox p{margin:0}
+.orderlist{list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:.5rem}
+.order{border:1px solid var(--border);border-radius:1rem;background:var(--surface2);padding:.75rem 1rem}
+.order .confirmbox{background:var(--surface)}.order .smallbtn{background:var(--surface)}
+.typechip{display:inline-block;margin-top:.4rem;border-radius:999px;background:var(--surface);color:var(--accent);padding:.15rem .65rem;font-size:.75rem;font-weight:800}
+.reviewchip{display:inline-block;border-radius:999px;background:var(--surface);padding:.15rem .55rem;font-size:.75rem;color:var(--dim)}.reviewchip.yes{color:var(--gold);font-weight:800}
+.takehome{font-size:1.5rem}
+.eventlist{list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:.6rem;font-size:.875rem;line-height:1.6}
+.eventlist li{display:flex;gap:.6rem}.eventtime{width:5.5rem;flex-shrink:0;color:var(--dim)}
+.eventtag{height:fit-content;flex-shrink:0;border-radius:999px;background:var(--surface2);padding:.1rem .55rem;font-size:.75rem;font-weight:800;color:var(--dim)}
+.eventtag.created,.eventtag.restored{color:var(--accent)}.eventtag.deleted{color:var(--danger)}
+.footer{margin-top:1.25rem;text-align:center;font-size:.75rem;color:var(--dim);line-height:1.7}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar>div{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<script>
+"use strict";
+/* 陪玩工作台（网站版）：单文件、零依赖。数据只存在打开它的人自己的浏览器 localStorage 里，
+   每个人互不影响；把这个 HTML 文件发给别人、或放到任意静态托管上都能直接用，离线也能打开。 */
+var LAUNCH_DATE="2027-01-01";
+var TAKE_HOME_RATIO=0.8*0.99; /* 平台抽20% + 提现1%，到手79.2% */
+var STORAGE_KEY="peiwan-workbench-v1";
+
+var PERSON_CATEGORIES=[
+ {key:"good_teammate",label:"打得好的队友",hint:"枪法好、配合顺、报点清楚的搭档",good:true},
+ {key:"good_boss",label:"好的老板",hint:"爽快、好沟通、愿意续单的老板",good:true},
+ {key:"bad_teammate",label:"差的队友",hint:"摆烂、抢包、压力人的搭档，下次躲开",good:false},
+ {key:"bad_boss",label:"差的老板",hint:"难伺候、爱投诉、结单磨叽的老板，提前防",good:false}
+];
+function personCategoryLabel(k){for(var i=0;i<PERSON_CATEGORIES.length;i++)if(PERSON_CATEGORIES[i].key===k)return PERSON_CATEGORIES[i].label;return k;}
+
+var ORDER_GROUPS=["破冰福利","机密/绝密","保底单","盲盒/骰子","趣味单","续单/自定义"];
+/* 崩飞俱乐部（叮咚平台旗下）价格表，只加娱乐档能接的。双陪单你这份=老板总价一半。 */
+var ORDER_TYPES=[
+ {key:"single_9_9",group:"破冰福利",label:"9.9单陪1小时",short:"① 9.9单陪1小时",desc:"老板付 ¥9.9，你陪满 1 小时",halfHours:2,durationFixed:true,priceMode:"fixedTotal",presetPriceCents:990,priceLocked:true},
+ {key:"duo_half",group:"破冰福利",label:"半小时双陪",short:"② 半小时双陪",desc:"9.9 拆成两单双陪，你这份 ¥4.95",halfHours:1,durationFixed:true,priceMode:"fixedTotal",presetPriceCents:495,priceLocked:true},
+ {key:"duo_18_8",group:"破冰福利",label:"18.8双陪1小时",short:"③ 18.8双陪1小时",desc:"老板付 ¥18.8 双陪 1 小时，你这份 ¥9.40",halfHours:2,durationFixed:true,priceMode:"fixedTotal",presetPriceCents:940,priceLocked:true},
+ {key:"secret_35",group:"机密/绝密",label:"机密娱乐 35/小时",short:"机密娱乐35/小时",desc:"单陪 35 元/小时 · 最低4套4弹 · 无技术赔付",halfHours:2,durationFixed:false,priceMode:"perHour",presetPriceCents:3500,priceLocked:false},
+ {key:"top_secret_55",group:"机密/绝密",label:"绝密娱乐 55/小时",short:"绝密娱乐55/小时",desc:"55 元/小时 · 装备最低455 · 对应档位人头-1 · 人头或撤离任一达标可结单",halfHours:2,durationFixed:false,priceMode:"perHour",presetPriceCents:5500,priceLocked:false},
+ {key:"guarantee_99",group:"保底单",label:"保底单 99保1088w",short:"保底单99保1088w",desc:"99 元双陪保底1088w，两个人分，你这份 ¥49.50 · 每日限1单 · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:4950,priceLocked:false},
+ {key:"guarantee_198",group:"保底单",label:"保底单 198保1888w",short:"保底单198保1888w",desc:"198 元双陪保底1888w，两个人分，你这份 ¥99 · 每日限1单 · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:9900,priceLocked:false},
+ {key:"guarantee_268",group:"保底单",label:"保底单 268保2588w",short:"保底单268保2588w",desc:"268 元双陪保底2588w，两个人分，你这份 ¥134 · 每日限1单 · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:13400,priceLocked:false},
+ {key:"guarantee_988",group:"保底单",label:"极品保底单 988保一个亿",short:"极品保底单988保一个亿",desc:"988 元双陪保底一个亿，两个人分，你这份 ¥494 · 每日限1单 · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:49400,priceLocked:false},
+ {key:"blind_casual",group:"盲盒/骰子",label:"休闲陪玩盲盒 49.9",short:"休闲盲盒49.9",desc:"49.9 元 1 小时单陪，抽中娱乐时你接",halfHours:2,durationFixed:true,priceMode:"fixedTotal",presetPriceCents:4990,priceLocked:false},
+ {key:"blind_sprint",group:"盲盒/骰子",label:"冲刺陪玩盲盒 99.9双陪",short:"冲刺盲盒99.9双陪",desc:"99.9 元 1 小时双陪，你这份 ¥49.95",halfHours:2,durationFixed:true,priceMode:"fixedTotal",presetPriceCents:4995,priceLocked:false},
+ {key:"dice_79",group:"盲盒/骰子",label:"趣味骰子 79双陪",short:"趣味骰子79双陪",desc:"79 元男女混护/双妹 1 小时，你这份 ¥39.50",halfHours:2,durationFixed:true,priceMode:"fixedTotal",presetPriceCents:3950,priceLocked:false,variants:["恶搞改枪","夸夸大比拼","女巫的毒药","国王游戏","我的藏匿物","唱歌单"]},
+ {key:"bengfei_88",group:"趣味单",label:"崩飞单 88",short:"崩飞单88",desc:"88 元老板+两名打手，你这份 ¥44 · 基础保底288w · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:4400,priceLocked:false},
+ {key:"fun_99",group:"趣味单",label:"趣味单 99/单",short:"趣味单99/单",desc:"99 元/单双陪，你这份 ¥49.50 · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:4950,priceLocked:false,variants:["我爱看书","我是预言家","姜太公钓鱼","来接电话","我是购物狂","学猫叫","真假话挑战"]},
+ {key:"ent_fun_99",group:"趣味单",label:"娱乐趣味单 99",short:"娱乐趣味单99",desc:"99 元双陪，你这份 ¥49.50 · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:4950,priceLocked:false,variants:["求求给口吃的吧","我是少爷","修脚枪最佳使用者","进化人生"]},
+ {key:"ent_fun_88",group:"趣味单",label:"娱乐趣味单 88",short:"娱乐趣味单88",desc:"88 元双陪，你这份 ¥44 · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:4400,priceLocked:false,variants:["我是大宝宝"]},
+ {key:"ent_fun_77",group:"趣味单",label:"娱乐趣味单 77",short:"娱乐趣味单77",desc:"77 元双陪机密 1 小时，你这份 ¥38.50 · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:3850,priceLocked:false,variants:["夹子音"]},
+ {key:"ent_fun_66",group:"趣味单",label:"娱乐趣味单 66",short:"娱乐趣味单66",desc:"66 元双陪机密 1 小时，你这份 ¥33 · 按单计价，时长为记录用可调",halfHours:2,durationFixed:false,priceMode:"fixedTotal",presetPriceCents:3300,priceLocked:false,variants:["我是歪果仁"]},
+ {key:"renewal",group:"续单/自定义",label:"续单原价",short:"续单原价",desc:"9.9 之后续单按原价，默认机密娱乐 35/小时，可改",halfHours:2,durationFixed:false,priceMode:"perHour",presetPriceCents:3500,priceLocked:false},
+ {key:"fun",group:"续单/自定义",label:"自定义单",short:"自定义单",desc:"价格表外的单，默认 35 元/小时（机密娱乐价，可改），按实际单价和时长填",halfHours:2,durationFixed:false,priceMode:"perHour",presetPriceCents:0,priceLocked:false}
+];
+var REDLINE_GROUPS=[
+ {title:"接单前",items:[
+  {text:"进队必须自我介绍、介绍单子内容，问老板特殊要求（地图 / 干员偏好）"},
+  {text:"包通道卡，娱乐档至少包一张吃饭金卡"},
+  {text:"每局至少一人全程录屏、录到自己声音；没录屏争议默认按老板说法",fine:"无录屏售后罚200/次"},
+  {text:"全程自由麦、不可私麦；麦克风音量合适，环境不吵"}]},
+ {title:"对局中",items:[
+  {text:"主动沟通给情绪价值；严禁指责 / 质问 / 阴阳 / 施压 / 争执",fine:"压力老板罚300顶格·严重清退"},
+  {text:"不带个人情绪，语气别加重、别不耐烦",fine:"罚200/次"},
+  {text:"不说脏话、不压力队友；情绪激动立刻解释道歉",fine:"超三次可免单"},
+  {text:"保持专注，不刷短视频、不看直播",fine:"20/次"},
+  {text:"翻包先征得老板同意，不可扣子弹 / 甲 / 修；备甲等需征得老板同意，特殊情况或忘记给两次机会"},
+  {text:"主动开卡理包、让老板自己摸；严禁偷吃 / 卡保底 / 私藏子弹",fine:"本局收益全免·严重免单加赔·偷吃罚200/次"},
+  {text:"非特殊情况对局时间不得低于15分钟"},
+  {text:"尽量把老板的背包、胸挂全部塞满，不要空着撤离",fine:"视情节罚50-200"},
+  {text:"未按要求准备大金包（最低30格）或未携带左轮：大金包（顶尖/魔王）、左轮（技术/顶尖/魔王）娱乐档不用带，不适用此罚款",fine:"罚50/次（娱乐档不适用）"},
+  {text:"2p1 不可故意避战，同一位置超8分钟违规；趣味单 / 摸红单不可利用限时活动等途径走捷径、不可为完成任务忽视老板体验（如摸红摸完即死或摸完就撤离）",fine:"投诉核实顶格处罚"},
+  {text:"不可恶意卡保底（如800w单第一把700W、第二把200W即带老板撤离，即为卡保底，对局物资不足除外）；结束时需主动向老板告知"}]},
+ {title:"结单 / 转单",items:[
+  {text:"转单退队先征求老板同意并说明原因",fine:"未征同意退队罚50/次"},
+  {text:"单子未完成禁止接其他单",fine:"200/次"},
+  {text:"结单只在队伍里正常提醒；老板未结单上报客服",fine:"电话/私聊催单罚50/次"},
+  {text:"首局游戏开局后5分钟内，老板认为服务不符合沟通约定（态度消极、不配合、消极摆烂、不遵守事前要求等）可申请更换陪玩"},
+  {text:"第一局结束时（5分钟内撤离失败条件下），老板有权无条件更换打手；连炸三把可与客服沟通更换打手"},
+  {text:"打手连炸三把需主动询问老板是否需要更换打手；老板同意继续，则默认打手服务无问题"}]},
+ {title:"其他红线",items:[
+  {text:"私加老板 / 介绍给其他俱乐部或打手",fine:"罚双金·清退"},
+  {text:"开挂 / 第三方辅助；追缴确认开挂按追缴金额 1:10 赔付",fine:"罚双金·清退"},
+  {text:"泄露老板个人信息",fine:"罚200/次·恶劣罚双金清退"},
+  {text:"计时以蓝色老板权益图为准：订单从第一局开始计时，超15分钟计半小时，超30分钟计1小时；中途若因陪玩原因耽误3分钟以上，耽误的时间不计入服务时长"}]}
+];
+var COMPENSATION_GROUPS=[
+ {title:"未达标 / 体验不佳（退款与换人）",items:[
+  {text:"未达结算标准：陪玩接单后打手未达到结算标准，老板有权不结单，或协商部分退款、全额退款，或更换打手"},
+  {text:"体验反馈：陪玩以老板意见为主；中途体验不佳可及时向打手或客服反馈，若仍未改正，可按规则协商退单"},
+  {text:"更换陪玩：首局游戏开局后5分钟内服务不符合沟通约定（态度消极、不配合游戏、明显消极摆烂、不遵守事前商定要求等），可申请更换陪玩"}]},
+ {title:"追缴 / 开挂赔付",items:[
+  {text:"打手接单过程出现老板账号追缴问题，根据情况与老板协商处理"},
+  {text:"确认打手开挂：基础赔付按追缴金额 1:10 进行赔付，并赔付打手押金",fine:"追缴1:10赔付"},
+  {text:"额外赔付与老板协商，原则上额外赔付金额不超过订单价格3倍",fine:"额外赔付≤订单价3倍"},
+  {text:"开挂 / 使用第三方辅助另按处罚标准处理",fine:"罚双金·清退"}]},
+ {title:"炸单 / 保底计入",items:[
+  {text:"炸单补偿30W"},
+  {text:"保险带出超50W以上的部分计入保底"},
+  {text:"丢包撤100W以上才可计入保底：100W以下不计入保底、也不算炸单；100W以上全部计入保底"},
+  {text:"趣味单炸补：机密一把+30W、绝密一把+60W"},
+  {text:"炸补机制如遇到外挂，打手需提供回放，否则视为流局"}]},
+ {title:"售后 / 下单须知",items:[
+  {text:"售后投诉请在单子结束后24小时内联系，超时难以核实处理"},
+  {text:"未成年禁止下单，下单即默认成年"},
+  {text:"未提及权益则根据老板权益总览进行评判"}]}
+];
+
+/* ---------- 工具 ---------- */
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function orderTypeDef(t){for(var i=0;i<ORDER_TYPES.length;i++)if(ORDER_TYPES[i].key===t)return ORDER_TYPES[i];return null;}
+function shareCentsFor(def,halfHours,priceCents){return def.priceMode==="perHour"?Math.round(halfHours/2*priceCents):priceCents;}
+function presetShareCents(def){return shareCentsFor(def,def.halfHours,def.presetPriceCents);}
+function orderTypeLabel(t){var d=orderTypeDef(t);return d?d.label:t;}
+function expectedFromShareCents(c){return Math.round(c*TAKE_HOME_RATIO);}
+function orderShareCents(o){return o.shareCents!=null?o.shareCents:o.halfHours*o.unitPriceCents;}
+function fmtDuration(h){return h===1?"半小时":(h/2)+" 小时";}
+function yuan(c){return "¥"+(c/100).toFixed(2);}
+function yuanShort(c){var v=c/100;return Number.isInteger(v)?"¥"+v:"¥"+v.toFixed(2);}
+function pct(r){var v=r*100;return v.toFixed(v>=99.95||Number.isInteger(v)?0:1)+"%";}
+function dateKey(d){var m=String(d.getMonth()+1);if(m.length<2)m="0"+m;var day=String(d.getDate());if(day.length<2)day="0"+day;return d.getFullYear()+"-"+m+"-"+day;}
+function parseKey(k){return new Date(k+"T00:00:00");}
+function addDays(d,n){var c=new Date(d);c.setDate(c.getDate()+n);return c;}
+function diffDays(a,b){return Math.round((parseKey(dateKey(b)).getTime()-parseKey(dateKey(a)).getTime())/86400000);}
+var WEEKDAYS=["周日","周一","周二","周三","周四","周五","周六"];
+function fmtOrderDate(key){var d=parseKey(key);var today=new Date();var rel=key===dateKey(today)?"今天":key===dateKey(addDays(today,-1))?"昨天":key===dateKey(addDays(today,1))?"明天":"";return (d.getMonth()+1)+"月"+d.getDate()+"日 "+(WEEKDAYS[d.getDay()]||"")+(rel?" · "+rel:"");}
+function fmtMonthDay(d){return (d.getMonth()+1)+"月"+d.getDate()+"日";}
+function fmtEventTime(iso){var d=new Date(iso);var hh=String(d.getHours());if(hh.length<2)hh="0"+hh;var mm=String(d.getMinutes());if(mm.length<2)mm="0"+mm;return (d.getMonth()+1)+"月"+d.getDate()+"日 "+hh+":"+mm;}
+function parseYuanToCents(text){var t=String(text).trim();if(!t)return null;var v=Number(t);if(!isFinite(v)||v<0)return null;return Math.round(v*100);}
+function isRealDate(key){if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return false;var d=parseKey(key);return !isNaN(d.getTime())&&dateKey(d)===key;}
+
+/* ---------- 数据：只存本机浏览器 ---------- */
+function defaultState(){return{orders:[],people:[],events:[],settings:{targetCents:6000,defaultUnitPriceCents:1750,dailyUnits:2},seq:1};}
+var storageOK=true;
+function loadState(){
+ try{
+  var raw=window.localStorage.getItem(STORAGE_KEY);
+  if(!raw)return defaultState();
+  var s=JSON.parse(raw);
+  if(!s||!Array.isArray(s.orders)||!Array.isArray(s.people)||!Array.isArray(s.events)||!s.settings)return defaultState();
+  if(typeof s.seq!=="number")s.seq=1;
+  return s;
+ }catch(e){storageOK=false;return defaultState();}
+}
+var DB=loadState();
+function saveState(){
+ try{window.localStorage.setItem(STORAGE_KEY,JSON.stringify(DB));}
+ catch(e){if(storageOK){storageOK=false;ui.notice={kind:"error",text:"这个浏览器不让存数据（可能是无痕模式或存储已满），这次记的内容关掉页面就会丢。换个浏览器或关掉无痕模式再记。"};}}
+}
+function nextId(){return DB.seq++;}
+function logEvent(type,detail){DB.events.unshift({id:nextId(),type:type,detail:detail,createdAt:new Date().toISOString()});}
+function describeOrder(o){
+ var review=o.goodReview==="yes"?"好评":o.goodReview==="no"?"没好评":"未评";
+ var base=o.date+" · "+orderTypeLabel(o.orderType)+" · "+fmtDuration(o.halfHours)+" · 你这份 "+yuan(orderShareCents(o))+" · 到手 "+yuan(o.takeHomeCents)+" · "+review;
+ return o.note?base+" · 备注「"+o.note+"」":base;
+}
+function describePerson(p){
+ var base=personCategoryLabel(p.category)+"「"+p.name+"」（"+p.date+"）";
+ return p.note?base+"："+p.note:base;
+}
+
+/* ---------- 界面状态 ---------- */
+var ui={
+ notice:storageOK?null:{kind:"error",text:"这个浏览器不让存数据（可能是无痕模式），记的内容关掉页面就会丢。换个浏览器或关掉无痕模式再记。"},
+ formOpen:false,editingId:null,takeHomeManual:false,formError:"",
+ form:{orderType:"single_9_9",date:dateKey(new Date()),halfHours:"2",priceYuan:"9.9",takeHomeYuan:"7.84",goodReview:"unknown",note:""},
+ selectedGroup:"破冰福利",selectedVariant:"",
+ confirmDeleteId:null,dailyOverride:null,
+ showDeleted:false,showEvents:false,showSettings:false,showPriceTable:false,showRedlines:false,showCompensation:false,
+ settingsForm:{targetYuan:"",pricePerHourYuan:"",dailyHours:""},settingsError:"",
+ personFormOpen:false,editingPersonId:null,personFormError:"",
+ personForm:{category:"good_teammate",name:"",note:"",date:dateKey(new Date())},
+ confirmDeletePersonId:null,showDeletedPeople:false
+};
+
+function derived(){
+ var active=DB.orders.filter(function(o){return !o.deletedAt;});
+ var deleted=DB.orders.filter(function(o){return !!o.deletedAt;});
+ var totalTakeHome=active.reduce(function(s,o){return s+o.takeHomeCents;},0);
+ var totalUnits=active.reduce(function(s,o){return s+o.halfHours;},0);
+ var gross=active.reduce(function(s,o){return s+orderShareCents(o);},0);
+ var goodCount=active.filter(function(o){return o.goodReview==="yes";}).length;
+ var ratedCount=active.filter(function(o){return o.goodReview!=="unknown";}).length;
+ var remaining=Math.max(0,DB.settings.targetCents-totalTakeHome);
+ var over=Math.max(0,totalTakeHome-DB.settings.targetCents);
+ var today=new Date();
+ var monthPrefix=dateKey(today).slice(0,7);
+ var monthOrders=active.filter(function(o){return o.date.indexOf(monthPrefix)===0;});
+ var monthTotal=monthOrders.reduce(function(s,o){return s+o.takeHomeCents;},0);
+ var monthProjection=null,monthDailyAvg=null;
+ if(monthOrders.length>0){
+  var first=monthOrders.reduce(function(min,o){return o.date<min?o.date:min;},monthOrders[0].date);
+  var periodDays=Math.max(1,diffDays(parseKey(first),today)+1);
+  monthDailyAvg=monthTotal/periodDays;
+  var daysInMonth=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+  var daysLeft=Math.max(0,daysInMonth-today.getDate());
+  monthProjection=Math.round(monthTotal+monthDailyAvg*daysLeft);
+ }
+ return{active:active,deleted:deleted,totalTakeHome:totalTakeHome,totalUnits:totalUnits,
+  realRatio:gross>0?totalTakeHome/gross:null,goodCount:goodCount,ratedCount:ratedCount,
+  remaining:remaining,over:over,monthProjection:monthProjection,monthDailyAvg:monthDailyAvg,
+  daysToLaunch:diffDays(today,parseKey(LAUNCH_DATE)),
+  progress:DB.settings.targetCents>0?Math.min(1,totalTakeHome/DB.settings.targetCents):0};
+}
+
+/* ---------- 渲染 ---------- */
+function ruleGroupsHTML(groups,mark,markClass,titleClass){
+ var h="";
+ groups.forEach(function(g){
+  h+='<h3 class="grouptitle font-display '+titleClass+'">'+esc(g.title)+'</h3><ul class="rulelist">';
+  g.items.forEach(function(item){
+   h+='<li class="rule"><span class="mark '+markClass+'" aria-hidden="true">'+mark+'</span><span>'+esc(item.text)+(item.fine?'<span class="fine tnum">'+esc(item.fine)+'</span>':"")+'</span></li>';
+  });
+  h+='</ul>';
+ });
+ return h;
+}
+
+function formCalc(){
+ var def=orderTypeDef(ui.form.orderType);
+ var units=Number(ui.form.halfHours);
+ var priceCents=parseYuanToCents(ui.form.priceYuan);
+ var gross=(def&&Number.isInteger(units)&&units>0&&priceCents!==null)?shareCentsFor(def,units,priceCents):priceCents;
+ return{def:def,units:units,priceCents:priceCents,gross:gross,
+  expected:gross===null?null:expectedFromShareCents(gross),
+  takeHomeCents:parseYuanToCents(ui.form.takeHomeYuan)};
+}
+function calcBoxHTML(){
+ var c=formCalc();
+ var h="";
+ if(c.gross!==null){
+  h+='<p class="tnum">你这份接单价合计 '+yuan(c.gross)+' × 80%（平台抽 20%）× 99%（提现 1%）= 预计到手 <strong>'+yuan(c.expected||0)+'</strong></p>';
+ }else{
+  h+='<p>填好时长和你这份单价，这里会按平台抽 20% + 提现 1% 算预计到手。</p>';
+ }
+ h+='<p class="small">'+(ui.takeHomeManual?"到手金额已手动改过，不再自动覆盖；到账后以真实数字为准。":"到手金额已按公式自动填好；实际到账不一样就直接改上面那个框。")+'</p>';
+ if(ui.takeHomeManual&&c.gross!==null)h+='<button type="button" class="linkbtn" data-act="recalc">按公式重算预计到手</button>';
+ if(c.gross!==null&&c.takeHomeCents!==null&&c.takeHomeCents>c.gross)h+='<p class="small">到手比你这份接单价还高，是有打赏吗？可以保存。</p>';
+ return h;
+}
+
+function orderFormHTML(){
+ if(!ui.formOpen)return"";
+ var f=ui.form,c=formCalc(),def=c.def;
+ var h='<section class="card accent-border" id="order-form"><div class="headrow"><h2 class="font-display">'+(ui.editingId===null?"记一单":"改这一单")+'</h2>'
+  +'<button type="button" class="iconbtn" aria-label="关掉表单，不保存" data-act="close-form">✕</button></div>';
+ h+='<form id="orderFormEl" novalidate><div class="field"><span class="flabel" id="group-label">先选大类</span><div class="pillrow" role="group" aria-labelledby="group-label">';
+ ORDER_GROUPS.forEach(function(g){
+  h+='<button type="button" class="pill'+(ui.selectedGroup===g?" sel":"")+'" aria-pressed="'+(ui.selectedGroup===g)+'" aria-label="大类 '+esc(g)+'" data-act="group" data-v="'+esc(g)+'">'+esc(g)+'</button>';
+ });
+ h+='</div><span class="flabel" id="type-label" style="margin-top:1rem">再选具体单</span><div class="typegrid" role="group" aria-labelledby="type-label">';
+ ORDER_TYPES.filter(function(d){return d.group===ui.selectedGroup;}).forEach(function(d){
+  var share=d.key==="fun"?DB.settings.defaultUnitPriceCents*2:presetShareCents(d);
+  var expected=expectedFromShareCents(share);
+  var sel=f.orderType===d.key;
+  h+='<button type="button" class="typebtn'+(sel?" sel":"")+'" aria-pressed="'+sel+'" aria-label="订单类型 '+esc(d.label)+'，预计到手 '+yuan(expected)+'" data-act="type" data-v="'+d.key+'">'
+   +'<span class="t">'+esc(d.label)+'</span><span class="d">'+esc(d.desc)+'</span>'
+   +'<span class="p tnum">'+(d.priceMode==="fixedTotal"&&!d.durationFixed?"按单计价，时长为记录用可调":fmtDuration(d.halfHours))+' · 预计到手 <strong>'+yuan(expected)+'</strong>'
+   +(d.key==="fun"?'<span class="dim" style="font-size:.75rem">（按默认单价 1 小时）</span>':"")+'</span></button>';
+ });
+ h+='</div>';
+ if(def&&def.variants&&def.group===ui.selectedGroup){
+  h+='<div class="field"><span class="flabel" id="variant-label">玩法名（可选，记进备注）</span><div class="pillrow" role="group" aria-labelledby="variant-label">';
+  def.variants.forEach(function(v){
+   h+='<button type="button" class="pill variant'+(ui.selectedVariant===v?" sel":"")+'" aria-pressed="'+(ui.selectedVariant===v)+'" aria-label="玩法 '+esc(v)+'" data-act="variant" data-v="'+esc(v)+'">'+esc(v)+'</button>';
+  });
+  h+='</div></div>';
+ }
+ h+='</div>';
+ h+='<div class="field grid2"><div><label class="flabel" for="order-date">日期</label><input id="order-date" type="date" class="tnum" value="'+esc(f.date)+'" data-field="date"></div>';
+ h+='<div><span class="flabel" id="dur-label">时长</span>';
+ if(def&&def.durationFixed){
+  h+='<div class="readonly" aria-labelledby="dur-label"><span class="v font-display tnum">'+fmtDuration(Number(f.halfHours)||2)+'</span><span class="s">固定时长</span></div>';
+ }else{
+  h+='<div class="stepper" role="group" aria-labelledby="dur-label"><button type="button" aria-label="时长减少" data-act="dur-minus">−</button>'
+   +'<span class="val font-display tnum">'+fmtDuration(Number(f.halfHours)||2)+'</span>'
+   +'<button type="button" aria-label="时长增加" data-act="dur-plus">＋</button></div>';
+ }
+ h+='</div></div>';
+ if(def&&def.priceMode==="fixedTotal"&&!def.durationFixed)h+='<p class="foot-note">这类单按单计价，上面时长只是记录用、可调，不影响你这份接单价。</p>';
+ h+='<div class="field grid2"><div>';
+ if(def&&def.priceLocked){
+  h+='<span class="flabel" id="share-label">你这份接单价（元）</span><div class="readonly" aria-labelledby="share-label"><span class="v font-display tnum">'+(c.gross!==null?(c.gross/100).toFixed(2):"—")+'</span><span class="s">固定价</span></div>';
+ }else{
+  h+='<label class="flabel" for="order-price">'+(def&&def.priceMode==="perHour"?"你这份单价（元/小时）":"你这份接单价（元/整单）")+'</label>'
+   +'<input id="order-price" inputmode="decimal" class="tnum" value="'+esc(f.priceYuan)+'" data-field="priceYuan">';
+ }
+ h+='</div><div><label class="flabel" for="order-takehome">到手金额（元）</label>'
+  +'<input id="order-takehome" inputmode="decimal" class="tnum" placeholder="实际到账多少填多少" value="'+esc(f.takeHomeYuan)+'" data-field="takeHomeYuan"></div></div>';
+ h+='<div class="calcbox" id="calcbox">'+calcBoxHTML()+'</div>';
+ h+='<div class="field"><span class="flabel" id="review-label">是否好评</span><div class="reviewgrid" role="group" aria-labelledby="review-label">';
+ [["unknown","还没评"],["yes","★ 好评"],["no","没好评"]].forEach(function(o){
+  h+='<button type="button" class="reviewbtn'+(f.goodReview===o[0]?" sel":"")+'" aria-pressed="'+(f.goodReview===o[0])+'" data-act="review" data-v="'+o[0]+'">'+o[1]+'</button>';
+ });
+ h+='</div></div>';
+ h+='<div class="field"><label class="flabel" for="order-note">备注（可不填）</label>'
+  +'<input id="order-note" type="text" placeholder="比如：老板很爽快、航天图带飞" maxlength="200" value="'+esc(f.note)+'" data-field="note"></div>';
+ if(ui.formError)h+='<p class="err" role="alert">'+esc(ui.formError)+'</p>';
+ h+='<div class="btnrow"><button type="submit" class="submit">'+(ui.editingId===null?"记上这一单":"保存修改")+'</button>'
+  +'<button type="button" class="cancel" data-act="close-form">取消</button></div>';
+ h+='</form></section>';
+ return h;
+}
+
+function personFormHTML(){
+ if(!ui.personFormOpen)return"";
+ var f=ui.personForm;
+ var h='<form class="personform" id="personFormEl" novalidate><div class="headrow"><h3 class="font-display" style="margin:0;font-size:1.125rem">'
+  +(ui.editingPersonId===null?"加到「"+esc(personCategoryLabel(f.category))+"」":"改这一条")+'</h3>'
+  +'<button type="button" class="iconbtn" aria-label="关掉红黑榜表单，不保存" data-act="close-person-form">✕</button></div>';
+ h+='<div class="field"><span class="flabel" id="pcat-label">记到哪一类</span><div class="catgrid" role="group" aria-labelledby="pcat-label">';
+ PERSON_CATEGORIES.forEach(function(cat){
+  var sel=f.category===cat.key;
+  h+='<button type="button" class="catbtn'+(sel?(cat.good?" sel-good":" sel-bad"):"")+'" aria-pressed="'+sel+'" aria-label="分类 '+esc(cat.label)+'" data-act="person-cat" data-v="'+cat.key+'">'+esc(cat.label)+'</button>';
+ });
+ h+='</div></div>';
+ h+='<div class="field grid2"><div><label class="flabel" for="person-name">名字（必填）</label>'
+  +'<input id="person-name" type="text" placeholder="游戏 ID 或老板称呼" maxlength="60" value="'+esc(f.name)+'" data-pfield="name"></div>'
+  +'<div><label class="flabel" for="person-date">日期</label><input id="person-date" type="date" class="tnum" value="'+esc(f.date)+'" data-pfield="date"></div></div>';
+ h+='<div class="field"><label class="flabel" for="person-note">备注（可不填）</label>'
+  +'<input id="person-note" type="text" placeholder="为什么好/差、偏好、雷点，比如：报点准，下次还找他组队" maxlength="300" value="'+esc(f.note)+'" data-pfield="note"></div>';
+ if(ui.personFormError)h+='<p class="err" role="alert">'+esc(ui.personFormError)+'</p>';
+ h+='<div class="btnrow"><button type="submit" class="submit">'+(ui.editingPersonId===null?"记上红黑榜":"保存修改")+'</button>'
+  +'<button type="button" class="cancel" data-act="close-person-form">取消</button></div></form>';
+ return h;
+}
+
+function render(scrollToId){
+ var d=derived(),settings=DB.settings;
+ var dailyUnits=ui.dailyOverride!==null?ui.dailyOverride:settings.dailyUnits;
+ var modeRows=ORDER_TYPES.slice(0,3).map(function(def){
+  var share=presetShareCents(def);
+  return{def:def,halfHours:def.halfHours,shareCents:share,takeHomeCents:expectedFromShareCents(share)};
+ });
+ var renewalRow={shareCents:3500,takeHomeCents:expectedFromShareCents(3500)};
+ var singleTakeHome=modeRows[0].takeHomeCents;
+ var singleOrdersNeeded=d.remaining<=0?0:Math.ceil(d.remaining/singleTakeHome);
+ var daysNeeded=Math.ceil(singleOrdersNeeded*2/dailyUnits);
+ var etaStart=(d.active.length===0&&d.daysToLaunch>0)?parseKey(LAUNCH_DATE):new Date();
+ var etaDate=daysNeeded>0?addDays(etaStart,daysNeeded-1):null;
+ var activePeople=DB.people.filter(function(p){return !p.deletedAt;});
+ var deletedPeople=DB.people.filter(function(p){return !!p.deletedAt;});
+
+ var h="";
+ /* hero */
+ h+='<section class="hero"><div class="chips">'
+  +'<span class="chip c">叮咚平台 · 崩飞俱乐部 娱乐档</span>'
+  +'<span class="chip d">平台抽 20% + 提现 1% · 到手 79.2%</span>'
+  +'<span class="chip g">'+(d.daysToLaunch>0?"距 1月1日开张还有 "+d.daysToLaunch+" 天":d.daysToLaunch===0?"今天开张":"已开张第 "+(1-d.daysToLaunch)+" 天")+'</span></div>';
+ h+='<p class="hero-note">叮咚平台抽 20% + 提现 1% 适用于崩飞俱乐部的单，到手按 79.2% 测算；真实到账不一样时，记单到手金额可手动改。</p>';
+ h+='<p class="progress-label">赚回 '+yuanShort(settings.targetCents)+' 进度</p>';
+ h+='<div class="bigrow"><span class="big font-display tnum">'+yuan(d.totalTakeHome)+'</span><span class="of tnum">/ '+yuanShort(settings.targetCents)+'</span><span class="pct font-display">'+pct(d.progress)+'</span></div>';
+ h+='<div class="bar" role="progressbar" aria-label="赚回目标进度 '+pct(d.progress)+'" aria-valuenow="'+Math.round(d.progress*100)+'" aria-valuemin="0" aria-valuemax="100"><div style="width:'+(d.progress*100)+'%"></div></div>';
+ if(d.remaining>0){
+  h+='<p class="remain">还差 <strong class="tnum" style="color:var(--gold-bright)">'+yuan(d.remaining)+'</strong><span class="dim2"> · 光靠 9.9 单陪（每单到手 '+yuan(singleTakeHome)+'）约再接 '+singleOrdersNeeded+' 单</span></p>';
+ }else{
+  h+='<p class="remain"><strong style="color:var(--gold-bright)">赚回来了</strong>'+(d.over>0?'<span class="dim2"> 还超了 '+yuan(d.over)+'</span>':"")+'</p>';
+ }
+ h+='<dl class="stats">'
+  +'<div class="stat"><dt>已接单数</dt><dd class="v font-display tnum">'+d.active.length+'<small>单</small></dd><dd class="s tnum">共 '+(d.totalUnits/2)+' 小时</dd></div>'
+  +'<div class="stat"><dt>累计到手</dt><dd class="v font-display tnum">'+yuanShort(d.totalTakeHome)+'</dd><dd class="s tnum">'+(d.realRatio!==null?"实际到手比例 "+pct(d.realRatio):"预计到手比例 79.2%")+'</dd></div>'
+  +'<div class="stat"><dt>好评</dt><dd class="v font-display tnum">'+d.goodCount+'<small>单</small></dd><dd class="s tnum">'+(d.ratedCount>0?"已评 "+d.ratedCount+" 单":"还没有评价记录")+'</dd></div>'
+  +'<div class="stat"><dt>月底预估</dt><dd class="v font-display tnum">'+(d.monthProjection!==null?yuanShort(d.monthProjection):"—")+'</dd><dd class="s tnum">'+(d.monthDailyAvg!==null?"本月日均 "+yuan(Math.round(d.monthDailyAvg)):"本月记单后按节奏算")+'</dd></div>'
+  +'</dl>';
+ h+='<button type="button" class="primary" data-act="add-order">＋ 记一单</button>';
+ h+='<nav class="nav" aria-label="工作台速查">';
+ [["redlines","红线速查"],["compensation","赔付标准"],["price-table","价位表"],["opening-notes","开业须知"],["people-list","红黑榜"]].forEach(function(n){
+  h+='<button type="button" class="navbtn" aria-label="跳到'+n[1]+'" data-act="jump" data-v="'+n[0]+'">'+n[1]+'</button>';
+ });
+ h+='</nav></section>';
+
+ if(ui.notice){
+  h+='<div class="notice '+ui.notice.kind+'" role="status"><span aria-hidden="true">'+(ui.notice.kind==="error"?"✕":"✓")+'</span><p>'+esc(ui.notice.text)+'</p>'
+   +'<button type="button" class="iconbtn" aria-label="关掉这条提示" data-act="close-notice">✕</button></div>';
+ }
+
+ h+=orderFormHTML();
+
+ /* 红线 */
+ h+='<section class="card danger-border" id="redlines"><button type="button" class="toggle" aria-expanded="'+ui.showRedlines+'" aria-label="接单红线注意事项" data-act="toggle-redlines">'
+  +'<span><span class="font-display" style="font-size:1.25rem">接单红线 / 注意事项<span class="sub">老板权益 · 陪玩规范</span></span>'
+  +'<span class="lead" style="display:block">接单前扫一遍：录屏、自由麦、别压力老板。压力老板<strong class="danger"> 罚300顶格 / 双金清退</strong>，追缴赔付等还可能更高，见下方赔付标准</span></span>'
+  +'<span class="chev'+(ui.showRedlines?" open":"")+'" aria-hidden="true">▾</span></button>';
+ h+='<div class="tagrow">';
+ ["每局录屏录到自己声音","全程自由麦","不压力老板","结单只在队伍里提醒"].forEach(function(t){h+='<span class="tag">'+t+'</span>';});
+ h+='</div>';
+ if(ui.showRedlines){
+  h+=ruleGroupsHTML(REDLINE_GROUPS,"✕","danger","danger");
+  h+='<p class="foot-note">整理自崩飞俱乐部「老板权益以及入店须知（机密）」和「陪玩规范以及处罚制度」，只留娱乐档相关；最终解释权归崩飞电竞。</p>';
+ }
+ h+='</section>';
+
+ /* 赔付 */
+ h+='<section class="card gold-border" id="compensation"><button type="button" class="toggle" aria-expanded="'+ui.showCompensation+'" aria-label="赔付退款标准" data-act="toggle-compensation">'
+  +'<span><span class="font-display" style="font-size:1.25rem">赔付 / 退款标准<span class="sub">老板权益 · 炸单 · 追缴</span></span>'
+  +'<span class="lead" style="display:block">未达标老板可不结单/协商退款；追缴开挂<strong class="danger"> 按追缴金额1:10赔付</strong>，额外赔付原则上不超订单价3倍</span></span>'
+  +'<span class="chev'+(ui.showCompensation?" open":"")+'" aria-hidden="true">▾</span></button>';
+ h+='<div class="tagrow">';
+ ["未达标可协商退款","炸单补偿30W","售后24小时内联系","遇外挂需提供回放"].forEach(function(t){h+='<span class="tag goldtag">'+t+'</span>';});
+ h+='</div>';
+ if(ui.showCompensation){
+  h+=ruleGroupsHTML(COMPENSATION_GROUPS,"✓","gold","gold");
+  h+='<p class="foot-note">整理自崩飞俱乐部价位表「老板权益」、趣味单/崩飞单老板权益与「老板权益以及入店须知（机密）」炸单规则、追缴处罚赔付；最终解释权归崩飞电竞。</p>';
+ }
+ h+='</section>';
+
+ /* 价位表 */
+ h+='<section class="card" id="price-table"><button type="button" class="toggle" aria-expanded="'+ui.showPriceTable+'" data-act="toggle-prices">'
+  +'<span class="font-display" style="font-size:1.25rem">我的价位表（娱乐档）<span class="sub">崩飞俱乐部价格表</span></span>'
+  +'<span class="chev'+(ui.showPriceTable?" open":"")+'" aria-hidden="true">▾</span></button>';
+ h+='<p class="lead tnum">常接速查：9.9单陪到手 ¥7.84 · 机密35/小时到手 ¥27.72 · 绝密55/小时到手 ¥43.56 · 保底99到手 ¥39.20</p>';
+ if(ui.showPriceTable){
+  h+='<p class="lead">只列娱乐档能接的价（技术/顶尖/魔王不列）。预计到手 = 你这份 × 80%（平台抽 20%）× 99%（提现 1%）。双陪单你这份按老板总价的一半算。</p>';
+  ORDER_GROUPS.filter(function(g){return g!=="续单/自定义";}).forEach(function(group){
+   h+='<h3 class="grouptitle font-display accent">'+esc(group)+'</h3><ul class="pricelist tnum">';
+   ORDER_TYPES.filter(function(def){return def.group===group;}).forEach(function(def){
+    var share=presetShareCents(def);
+    h+='<li><div class="prow"><span style="font-weight:600">'+esc(def.label)+'</span><span>你这份 '+yuan(share)+(def.priceMode==="perHour"?"/小时":"")+' · 预计到手 <strong>'+yuan(expectedFromShareCents(share))+'</strong>'+(def.priceMode==="perHour"?"/小时":"")+'</span></div>'
+     +'<p class="pdesc">'+esc(def.desc)+' · '+(def.priceMode==="fixedTotal"&&!def.durationFixed?"按单计价，时长为记录用可调":fmtDuration(def.halfHours))+(def.variants?" · 玩法："+def.variants.join("、"):"")+'</p></li>';
+   });
+   h+='</ul>';
+  });
+  h+='<ul class="plainlist">'
+   +'<li>开业福利：老板当日点同一陪玩累计 5 单送 1 单；所有老板每天可享一次 9.9 元/小时（9.9 不计入累计活动）。</li>'
+   +'<li>续单原价默认按机密娱乐 35/小时（到手 ¥27.72/小时），记单时可改；价格表外的单用「自定义单」。</li>'
+   +'<li>双陪人头标准：(x+y)/2+4，x、y 为两名陪玩对应档位人头标准（机密结单的击杀要求，不是金额，不影响价格计算）。</li>'
+   +'<li>保底单每日限1单，双陪两个人分，你这份按老板总价的一半算（99保1088w、198保1888w、268保2588w、极品单988保一个亿）。</li>'
+   +'<li>绝密标准：对应档位人头-1，装备最低455，人头数或撤离条件任一达标即可结单；娱乐55/小时。</li>'
+   +'<li>计时以蓝色老板权益图为准：订单从第一局开始计时，超15分钟计半小时，超30分钟计1小时。中途因陪玩原因耽误3分钟以上，耽误的时间不计入服务时长。</li></ul>';
+  h+='<div class="detailbox"><h3 class="grouptitle font-display accent" style="margin-top:0">趣味保底细节</h3><ul class="plainlist" style="margin-top:.4rem">'
+   +'<li>趣味单 99/单各玩法基础保底：我爱看书388W、我是预言家488W、姜太公钓鱼588W、来接电话488W、我是购物狂无基础保底、学猫叫388W、真假话挑战388W；多项玩法封顶1588W（我爱看书、姜太公钓鱼、来接电话、学猫叫、真假话挑战均封顶1588W）。</li>'
+   +'<li>娱乐趣味单：求求给口吃的吧基础保底588W（图注：此单不补保底）、我是少爷无基础保底、修脚枪最佳使用者带出价值累计300W即成功。</li>'
+   +'<li>崩飞单 88：基础保底288W。保底计算：老板击杀人机保底+20W、真人+50W；陪玩击杀人机保底-5W、真人-20W。第一把结束后进行机密对局打保底。</li>'
+   +'<li>趣味单炸补：机密一把+30W、绝密一把+60W（详见上方「赔付 / 退款标准」）。</li></ul></div>';
+ }
+ h+='</section>';
+
+ /* 开业须知 */
+ h+='<section class="card gold-border" id="opening-notes"><h2 class="font-display">开业须知</h2><ul class="checklist">'
+  +'<li><span class="mark gold" aria-hidden="true">✓</span><span><strong>1月1日开放接单，具体时间待运营通知</strong>（0 点还是早上等群里发话），先休息备战。</span></li>'
+  +'<li><span class="mark gold" aria-hidden="true">✓</span><span>9.9 破冰单<strong>无战损起装要求</strong>，跑刀、堵桥都行，重点是陪伴聊天给情绪价值。</span></li>'
+  +'<li><span class="mark gold" aria-hidden="true">✓</span><span><strong>每位老板只能下一单 9.9</strong>，续单按原价；老板主动提续单时可推「五送一」。</span></li>'
+  +'<li><span class="mark gold" aria-hidden="true">✓</span><span>三种模式全保留供老板选：① 9.9 单陪 1 小时 ② 拆两单半小时双陪 ③ 18.8 双陪 1 小时。</span></li>'
+  +'<li><span class="mark gold" aria-hidden="true">✓</span><span>开业福利：老板当日点同一陪玩<strong>累计 5 单送 1 单</strong>；所有老板<strong>每天可享一次 9.9 元/小时</strong>（9.9 不计入累计点同一名陪玩活动）。</span></li>'
+  +'<li><span class="mark danger" aria-hidden="true">✕</span><span>服务红线：<strong>不顶嘴、不阴阳怪气、不冷暴力</strong>，售后率高会拉低你和店铺排名。</span></li>'
+  +'</ul></section>';
+
+ /* 红黑榜 */
+ h+='<section class="card" id="people-list"><h2 class="font-display">红黑榜<span class="sub tnum">共 '+activePeople.length+' 人</span></h2>'
+  +'<p class="lead">谁打得好、谁是好老板、谁要躲开，接完单回来记一笔。下次组队前扫一眼。这里只手动加，记单备注里写了名字也不会自动入榜，避免误记。</p>';
+ h+=personFormHTML();
+ h+='<div class="people">';
+ PERSON_CATEGORIES.forEach(function(cat){
+  var entries=activePeople.filter(function(p){return p.category===cat.key;});
+  h+='<div class="personcat'+(cat.good?"":" bad")+'"><h3 class="font-display '+(cat.good?"good":"danger")+'">'+esc(cat.label)
+   +'<span class="sub tnum" style="font-size:.875rem">'+entries.length+' 人</span></h3><p class="hint">'+esc(cat.hint)+'</p>';
+  if(entries.length===0){
+   h+='<p class="empty">还没记，接完单回来记一笔</p>';
+  }else{
+   h+='<ul class="person">';
+   entries.forEach(function(p){
+    h+='<li><div class="prow2"><span style="font-weight:800">'+esc(p.name)+'</span><span class="tnum dim" style="font-size:.75rem">'+fmtOrderDate(p.date)+'</span></div>';
+    if(p.note)h+='<p class="pnote">'+esc(p.note)+'</p>';
+    if(ui.confirmDeletePersonId===p.id){
+     h+='<div class="confirmbox"><p>真的删「'+esc(p.name)+'」？删掉后进下方「已删除」，随时能恢复。</p>'
+      +'<div class="smallbtns"><button type="button" class="confirmdel" data-act="delete-person" data-v="'+p.id+'">确认删除</button>'
+      +'<button type="button" class="keepbtn" data-act="cancel-delete-person">不删了</button></div></div>';
+    }else{
+     h+='<div class="smallbtns"><button type="button" class="smallbtn" aria-label="修改 '+esc(p.name)+'" data-act="edit-person" data-v="'+p.id+'">✎ 改</button>'
+      +'<button type="button" class="smallbtn dangerbtn" aria-label="删除 '+esc(p.name)+'" data-act="ask-delete-person" data-v="'+p.id+'">删</button></div>';
+    }
+    h+='</li>';
+   });
+   h+='</ul>';
+  }
+  h+='<button type="button" class="addperson'+(cat.good?"":" bad")+'" aria-label="添加'+esc(cat.label)+'" data-act="add-person" data-v="'+cat.key+'">＋ 添加'+esc(cat.label)+'</button></div>';
+ });
+ h+='</div>';
+ h+='<button type="button" class="subtoggle" aria-expanded="'+ui.showDeletedPeople+'" aria-label="红黑榜已删除" data-act="toggle-deleted-people">'
+  +'<span>红黑榜已删除<span class="tnum dim" style="margin-left:.5rem">'+deletedPeople.length+' 人</span></span>'
+  +'<span class="chev'+(ui.showDeletedPeople?" open":"")+'" aria-hidden="true">▾</span></button>';
+ if(ui.showDeletedPeople){
+  if(deletedPeople.length===0){
+   h+='<p class="lead">还没有删过的人。以后删掉的会出现在这里，点恢复就能回榜，不会无痕消失。</p>';
+  }else{
+   h+='<ul class="deletedlist">';
+   deletedPeople.forEach(function(p){
+    h+='<li><div class="prow2"><span class="strike" style="font-weight:600">'+esc(p.name)+'</span>'
+     +'<span class="tnum dim" style="font-size:.75rem">'+esc(personCategoryLabel(p.category))+' · '+fmtOrderDate(p.date)+'</span></div>';
+    if(p.note)h+='<p class="pnote">'+esc(p.note)+'</p>';
+    h+='<div class="smallbtns"><button type="button" class="smallbtn accentbtn" aria-label="恢复 '+esc(p.name)+'" data-act="restore-person" data-v="'+p.id+'">↺ 恢复到红黑榜</button></div></li>';
+   });
+   h+='</ul>';
+  }
+ }
+ h+='</section>';
+
+ /* 真实到手测算 */
+ h+='<section class="card"><h2 class="font-display">真实到手测算</h2>'
+  +'<p class="lead">按<strong style="color:var(--text)">叮咚平台抽 20%（打手本人被抽）+ 提现 1%</strong>测算：到手 = 你这份接单价 × 80% × 99% = × 79.2%，适用于崩飞俱乐部的单；真实到账不一样时，记单到手金额可手动改。</p>';
+ h+='<div class="tablewrap"><table><thead><tr><th scope="col">模式</th><th scope="col" class="r">你这份</th><th scope="col" class="r">到手</th><th scope="col" class="r">还差几单</th></tr></thead><tbody class="tnum">';
+ modeRows.forEach(function(row){
+  var needed=d.remaining<=0?0:Math.ceil(d.remaining/row.takeHomeCents);
+  var rowDays=Math.ceil(needed*row.halfHours/dailyUnits);
+  h+='<tr><td style="font-weight:600">'+esc(row.def.short)+'</td><td class="r">'+yuan(row.shareCents)+'</td><td class="r" style="font-weight:800">'+yuan(row.takeHomeCents)+'</td>'
+   +'<td class="r">'+(d.remaining<=0?"已赚回":needed+' 单<span class="cellsub">每天 '+fmtDuration(dailyUnits)+'约 '+rowDays+' 天</span>')+'</td></tr>';
+ });
+ h+='<tr><td style="font-weight:600">续单原价<span class="cellsub">按机密娱乐原价 ¥35/小时 · 1 小时示例</span></td><td class="r">'+yuan(renewalRow.shareCents)+'</td><td class="r" style="font-weight:800">'+yuan(renewalRow.takeHomeCents)+'</td>'
+  +'<td class="r">'+(d.remaining<=0?"已赚回":Math.ceil(d.remaining/renewalRow.takeHomeCents)+" 单")+'</td></tr>';
+ h+='</tbody></table></div>';
+ h+='<p class="foot-note">② 半小时到手 '+yuan(modeRows[1].takeHomeCents)+'，时薪和 ① 一样，周转更快；③ 每小时到手 '+yuan(modeRows[2].takeHomeCents)+'，比 ① 略少，但满编队老板体验好。常规单：机密娱乐 35/小时到手 ¥27.72/小时，绝密娱乐 55/小时到手 ¥43.56/小时。盲盒、骰子、趣味单在记单时选大类就能带出价格，完整价位见上方「我的价位表」。</p>';
+ h+='<div class="dailyrow"><span style="font-size:.875rem;font-weight:600" id="daily-label">每天接多久</span>'
+  +'<div class="stepper" role="group" aria-labelledby="daily-label"><button type="button" aria-label="每天时长减少" data-act="daily-minus">−</button>'
+  +'<span class="dailyval font-display tnum">'+fmtDuration(dailyUnits)+'</span>'
+  +'<button type="button" aria-label="每天时长增加" data-act="daily-plus">＋</button></div>'
+  +'<span class="tnum dim" style="font-size:.875rem">每次点加减 0.5 小时</span></div>';
+ h+='<div class="summarybox">';
+ if(d.remaining<=0){
+  h+='<p>目标已经赚回来了，后面接的每一单都是净赚。</p>';
+ }else{
+  h+='<p>光靠 9.9 单陪：每单到手 <strong class="tnum">'+yuan(singleTakeHome)+'</strong>，还差 <strong class="tnum">'+yuan(d.remaining)+'</strong> 需要 <strong class="tnum accent">'+singleOrdersNeeded+' 单</strong>'
+   +(singleOrdersNeeded>1?'<span class="tnum dim">（'+(singleOrdersNeeded-1)+' 单只有 '+yuan((singleOrdersNeeded-1)*singleTakeHome)+'，还不够）</span>':"")
+   +'；每天接 '+fmtDuration(dailyUnits)+'，约 <strong class="tnum">'+daysNeeded+' 天</strong>赚回'
+   +(etaDate?',预计 <strong>'+fmtMonthDay(etaDate)+'</strong>'+(d.active.length===0&&d.daysToLaunch>0?"（从 1月1日开张算起）":""):"")
+   +'。续单按原价才是正经赚钱的地方，破冰单把老板聊开心最重要。</p>';
+ }
+ h+='</div></section>';
+
+ /* 订单记录 */
+ h+='<section class="card"><h2 class="font-display">订单记录<span class="sub tnum">'+d.active.length+' 单 · 累计 '+yuan(d.totalTakeHome)+'</span></h2>';
+ if(d.active.length===0){
+  h+='<div class="empty" style="padding:1.5rem 1rem"><p class="font-display" style="font-size:1.125rem;color:var(--text);margin:0">还没开张，账本是空的</p>'
+   +'<p style="margin:.35rem auto 0;max-width:22rem">'+(d.daysToLaunch>0?"1月1日开放接单，具体时间待运营通知。接完第一单点上面的「记一单」，选好订单类型就能记，顶部进度也会动起来。":"接完第一单点上面的「记一单」，选好订单类型就能记，顶部进度也会动起来。")+'</p>'
+   +'<button type="button" class="submit" style="flex:none;margin-top:1rem;padding:.6rem 1.25rem;font-size:1rem;border-radius:999px" data-act="add-order">＋ 记第一单</button></div>';
+ }else{
+  h+='<ul class="orderlist">';
+  d.active.forEach(function(o){
+   var share=orderShareCents(o);
+   h+='<li class="order"><div class="prow2"><span style="font-weight:600">'+fmtOrderDate(o.date)+'</span>'
+    +'<span class="tnum dim" style="font-size:.875rem">'+fmtDuration(o.halfHours)+' · 你这份 '+yuan(share)+'</span></div>'
+    +'<span class="typechip">'+esc(orderTypeLabel(o.orderType))+'</span>'
+    +'<div style="margin-top:.4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem">'
+    +'<span class="takehome font-display tnum">到手 '+yuan(o.takeHomeCents)+'</span>'
+    +(share>0?'<span class="tnum dim" style="font-size:.75rem">实际到手比例 '+pct(o.takeHomeCents/share)+'</span>':"")
+    +(o.goodReview==="yes"?'<span class="reviewchip yes">★ 好评</span>':o.goodReview==="no"?'<span class="reviewchip">没好评</span>':'<span class="reviewchip">还没评</span>')
+    +'</div>';
+   if(o.note)h+='<p class="pnote">'+esc(o.note)+'</p>';
+   if(ui.confirmDeleteId===o.id){
+    h+='<div class="confirmbox"><p>真的删这一单？删掉后不计入累计，但会留在「已删除记录」里，随时能恢复。</p>'
+     +'<div class="smallbtns"><button type="button" class="confirmdel" data-act="delete-order" data-v="'+o.id+'">确认删除</button>'
+     +'<button type="button" class="keepbtn" data-act="cancel-delete-order">不删了</button></div></div>';
+   }else{
+    h+='<div class="smallbtns"><button type="button" class="smallbtn" aria-label="修改 '+fmtOrderDate(o.date)+' 这一单" data-act="edit-order" data-v="'+o.id+'">✎ 改</button>'
+     +'<button type="button" class="smallbtn dangerbtn" aria-label="删除 '+fmtOrderDate(o.date)+' 这一单" data-act="ask-delete-order" data-v="'+o.id+'">删</button></div>';
+   }
+   h+='</li>';
+  });
+  h+='</ul>';
+ }
+ h+='</section>';
+
+ /* 已删除记录 */
+ h+='<section class="card"><button type="button" class="toggle" aria-expanded="'+ui.showDeleted+'" data-act="toggle-deleted">'
+  +'<span class="font-display" style="font-size:1.25rem">已删除记录<span class="sub tnum">'+d.deleted.length+' 单</span></span>'
+  +'<span class="chev'+(ui.showDeleted?" open":"")+'" aria-hidden="true">▾</span></button>';
+ if(ui.showDeleted){
+  if(d.deleted.length===0){
+   h+='<p class="lead">还没有删过的单。以后删掉的单会出现在这里，不计入累计，点恢复就能回来，不会无痕消失。</p>';
+  }else{
+   h+='<ul class="deletedlist">';
+   d.deleted.forEach(function(o){
+    h+='<li><div class="prow2"><span class="strike" style="font-weight:600">'+fmtOrderDate(o.date)+'</span>'
+     +'<span class="tnum dim" style="font-size:.875rem">'+esc(orderTypeLabel(o.orderType))+' · '+fmtDuration(o.halfHours)+' · 到手 '+yuan(o.takeHomeCents)+'</span></div>';
+    if(o.note)h+='<p class="pnote">'+esc(o.note)+'</p>';
+    h+='<div class="smallbtns" style="align-items:center"><button type="button" class="smallbtn accentbtn" aria-label="恢复 '+fmtOrderDate(o.date)+' 这一单" data-act="restore-order" data-v="'+o.id+'">↺ 恢复这一单</button>'
+     +(o.deletedAt?'<span class="tnum dim" style="font-size:.75rem">'+fmtEventTime(o.deletedAt)+' 删除</span>':"")+'</div></li>';
+   });
+   h+='</ul>';
+  }
+ }
+ h+='</section>';
+
+ /* 操作记录 */
+ h+='<section class="card"><button type="button" class="toggle" aria-expanded="'+ui.showEvents+'" data-act="toggle-events">'
+  +'<span class="font-display" style="font-size:1.25rem">操作记录<span class="sub tnum">'+DB.events.length+' 条</span></span>'
+  +'<span class="chev'+(ui.showEvents?" open":"")+'" aria-hidden="true">▾</span></button>';
+ if(ui.showEvents){
+  if(DB.events.length===0){
+   h+='<p class="lead">还没有任何操作。记单、改单、删单、恢复、改设置都会记在这里，改了什么一目了然。</p>';
+  }else{
+   var labels={created:"记单",updated:"改单",deleted:"删单",restored:"恢复",settings:"设置"};
+   h+='<ul class="eventlist">';
+   DB.events.forEach(function(ev){
+    h+='<li><span class="eventtime tnum">'+fmtEventTime(ev.createdAt)+'</span>'
+     +'<span class="eventtag '+esc(ev.type)+'">'+(labels[ev.type]||esc(ev.type))+'</span>'
+     +'<span style="flex:1">'+esc(ev.detail)+'</span></li>';
+   });
+   h+='</ul>';
+  }
+ }
+ h+='</section>';
+
+ /* 设置 */
+ h+='<section class="card"><button type="button" class="toggle" aria-expanded="'+ui.showSettings+'" data-act="toggle-settings">'
+  +'<span class="font-display" style="font-size:1.25rem">设置<span class="sub tnum">目标 '+yuanShort(settings.targetCents)+' · 自定义单默认单价 '+yuan(settings.defaultUnitPriceCents*2)+'/小时</span></span>'
+  +'<span class="chev'+(ui.showSettings?" open":"")+'" aria-hidden="true">▾</span></button>';
+ if(ui.showSettings){
+  var sf=ui.settingsForm;
+  h+='<form id="settingsFormEl" novalidate><div class="grid3" style="margin-top:.75rem">'
+   +'<div><label class="flabel" for="settings-target">赚回目标（元）</label><input id="settings-target" inputmode="decimal" class="tnum" value="'+esc(sf.targetYuan)+'" data-sfield="targetYuan"></div>'
+   +'<div><label class="flabel" for="settings-price">自定义单默认单价（元/小时）</label><input id="settings-price" inputmode="decimal" class="tnum" value="'+esc(sf.pricePerHourYuan)+'" data-sfield="pricePerHourYuan"></div>'
+   +'<div><label class="flabel" for="settings-daily">每天测算时长（小时）</label><input id="settings-daily" inputmode="decimal" class="tnum" placeholder="比如 1 或 1.5" value="'+esc(sf.dailyHours)+'" data-sfield="dailyHours"></div></div>'
+   +'<p class="lead">价格表里的单价（破冰、机密35、绝密55、保底单、盲盒、骰子、趣味单）记单时自动带出，不用改这里；个别单价格不一样，记单时直接改那一单的价格就行。这里的默认单价只给「自定义单」预填，初始为 35 元/小时（机密娱乐价，可改）。改目标后顶部进度按新目标算。</p>';
+  if(ui.settingsError)h+='<p class="err" role="alert">'+esc(ui.settingsError)+'</p>';
+  h+='<button type="submit" class="submit" style="width:100%;margin-top:1rem">保存设置</button></form>';
+ }
+ h+='</section>';
+
+ h+='<p class="footer">陪玩工作台 · 叮咚平台 · 崩飞俱乐部 娱乐档 · 1月1日开放接单（时间待运营通知）<br>账本和红黑榜只存在你自己的浏览器里，换设备或清浏览器数据前记得留意。</p>';
+
+ var y=window.scrollY||0;
+ document.getElementById("app").innerHTML=h;
+ if(scrollToId){
+  var el=document.getElementById(scrollToId);
+  if(el){el.scrollIntoView({behavior:"smooth",block:"start"});return;}
+ }
+ window.scrollTo(0,y);
+}
+
+/* ---------- 操作 ---------- */
+function findOrder(id){for(var i=0;i<DB.orders.length;i++)if(DB.orders[i].id===id)return DB.orders[i];return null;}
+function findPerson(id){for(var i=0;i<DB.people.length;i++)if(DB.people[i].id===id)return DB.people[i];return null;}
+function sortOrders(){DB.orders.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id;});}
+function sortPeople(){DB.people.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id;});}
+
+function openAddForm(){
+ ui.editingId=null;ui.formError="";ui.takeHomeManual=false;
+ ui.selectedGroup="破冰福利";ui.selectedVariant="";
+ ui.form={orderType:"single_9_9",date:dateKey(new Date()),halfHours:"2",priceYuan:"9.9",
+  takeHomeYuan:String(expectedFromShareCents(990)/100),goodReview:"unknown",note:""};
+ ui.formOpen=true;render("order-form");
+}
+function stripVariant(note){
+ if(ui.selectedVariant&&note.indexOf(ui.selectedVariant)===0){
+  return note.slice(ui.selectedVariant.length).replace(/^[ ·、，,]+/,"");
+ }
+ return note;
+}
+function selectOrderType(def){
+ var curDef=orderTypeDef(ui.form.orderType);
+ var halfHours=def.durationFixed?def.halfHours:(curDef&&curDef.durationFixed?def.halfHours:(Number(ui.form.halfHours)||def.halfHours));
+ var priceCents=def.key==="fun"?DB.settings.defaultUnitPriceCents*2:def.presetPriceCents;
+ var share=shareCentsFor(def,halfHours,priceCents);
+ ui.form.note=stripVariant(ui.form.note);
+ ui.selectedGroup=def.group;ui.selectedVariant="";ui.takeHomeManual=false;
+ ui.form.orderType=def.key;ui.form.halfHours=String(halfHours);
+ ui.form.priceYuan=String(priceCents/100);
+ ui.form.takeHomeYuan=String(expectedFromShareCents(share)/100);
+ render();
+}
+function selectVariant(v){
+ var stripped=stripVariant(ui.form.note);
+ if(v===ui.selectedVariant){ui.selectedVariant="";ui.form.note=stripped;}
+ else{ui.selectedVariant=v;ui.form.note=stripped?v+" · "+stripped:v;}
+ render();
+}
+function updateDuration(delta){
+ var units=Math.max(1,Math.min(96,(Number(ui.form.halfHours)||2)+delta));
+ ui.form.halfHours=String(units);
+ if(!ui.takeHomeManual){
+  var c=formCalc();
+  if(c.gross!==null)ui.form.takeHomeYuan=String(expectedFromShareCents(c.gross)/100);
+ }
+ render();
+}
+function openEditForm(order){
+ var def=orderTypeDef(order.orderType);
+ var share=orderShareCents(order);
+ var priceCents=(def&&def.priceMode==="perHour")?Math.round(share/(order.halfHours/2)):share;
+ var variant="";
+ if(def&&def.variants){for(var i=0;i<def.variants.length;i++)if(order.note.indexOf(def.variants[i])===0)variant=def.variants[i];}
+ ui.editingId=order.id;ui.formError="";ui.confirmDeleteId=null;ui.takeHomeManual=true;
+ ui.selectedGroup=def?def.group:"续单/自定义";ui.selectedVariant=variant;
+ ui.form={orderType:order.orderType,date:order.date,halfHours:String(order.halfHours),
+  priceYuan:String(priceCents/100),takeHomeYuan:String(order.takeHomeCents/100),
+  goodReview:order.goodReview,note:order.note};
+ ui.formOpen=true;render("order-form");
+}
+function submitOrder(){
+ var f=ui.form,def=orderTypeDef(f.orderType);
+ var halfHours=Number(f.halfHours);
+ var priceCents=parseYuanToCents(f.priceYuan);
+ var shareCents=(def&&priceCents!==null&&Number.isInteger(halfHours)&&halfHours>0)?shareCentsFor(def,halfHours,priceCents):priceCents;
+ var unitPriceCents=(shareCents===null||!Number.isInteger(halfHours)||halfHours<1)?null:Math.round(shareCents/halfHours);
+ var takeHomeCents=parseYuanToCents(f.takeHomeYuan);
+ if(!isRealDate(f.date)){ui.formError="日期还没选好，点日期框选一个日子。";render();return;}
+ if(!Number.isInteger(halfHours)||halfHours<1||halfHours>96){ui.formError="时长不对，重新选一下时长再保存。";render();return;}
+ if(unitPriceCents===null||shareCents===null||shareCents>100000000){
+  ui.formError=(def&&def.priceMode==="perHour")?"你这份单价没填对，填每小时的价格，像 35 这样。":"你这份接单价没填对，填整单你这份的金额，像 49.5 这样。";
+  render();return;
+ }
+ if(takeHomeCents===null||takeHomeCents>100000000){ui.formError="到手金额还没填。没到账就先用预计到手，到账后回来改成真实数字。";render();return;}
+ var fields={date:f.date,orderType:f.orderType,halfHours:halfHours,unitPriceCents:unitPriceCents,
+  shareCents:shareCents,takeHomeCents:takeHomeCents,goodReview:f.goodReview,note:f.note.trim().slice(0,200)};
+ var summary;
+ if(ui.editingId===null){
+  var order={id:nextId(),deletedAt:null,createdAt:new Date().toISOString()};
+  for(var k in fields)order[k]=fields[k];
+  DB.orders.push(order);sortOrders();
+  summary=describeOrder(order);
+  logEvent("created","记了一单："+summary);
+  ui.notice={kind:"success",text:"记上了："+summary};
+ }else{
+  var existing=findOrder(ui.editingId);
+  if(!existing){ui.formError="这一单找不到了，可能已经被删掉，关掉表单刷新看看。";render();return;}
+  var before=describeOrder(existing);
+  for(var k2 in fields)existing[k2]=fields[k2];
+  sortOrders();
+  summary=describeOrder(existing);
+  logEvent("updated","改了一单：原来是「"+before+"」，改成「"+summary+"」");
+  ui.notice={kind:"success",text:"改好了："+summary};
+ }
+ ui.formOpen=false;ui.editingId=null;ui.formError="";
+ saveState();render();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function openAddPerson(category){
+ ui.editingPersonId=null;ui.personFormError="";ui.confirmDeletePersonId=null;
+ ui.personForm={category:category,name:"",note:"",date:dateKey(new Date())};
+ ui.personFormOpen=true;render("people-list");
+ var input=document.getElementById("person-name");if(input)input.focus();
+}
+function openEditPerson(person){
+ ui.editingPersonId=person.id;ui.personFormError="";ui.confirmDeletePersonId=null;
+ ui.personForm={category:person.category,name:person.name,note:person.note,date:person.date};
+ ui.personFormOpen=true;render("people-list");
+}
+function submitPerson(){
+ var f=ui.personForm;
+ if(!f.name.trim()){ui.personFormError="名字还没填，填上再保存。";render();return;}
+ if(!isRealDate(f.date)){ui.personFormError="日期还没选好，点日期框选一个日子。";render();return;}
+ var fields={category:f.category,name:f.name.trim().slice(0,60),note:f.note.trim().slice(0,300),date:f.date};
+ var summary;
+ if(ui.editingPersonId===null){
+  var person={id:nextId(),deletedAt:null,createdAt:new Date().toISOString()};
+  for(var k in fields)person[k]=fields[k];
+  DB.people.push(person);sortPeople();
+  summary=describePerson(person);
+  logEvent("created","红黑榜加了一条："+summary);
+  ui.notice={kind:"success",text:"记上红黑榜了："+summary};
+ }else{
+  var existing=findPerson(ui.editingPersonId);
+  if(!existing){ui.personFormError="这一条找不到了，关掉表单刷新看看。";render();return;}
+  var before=describePerson(existing);
+  for(var k2 in fields)existing[k2]=fields[k2];
+  sortPeople();
+  summary=describePerson(existing);
+  logEvent("updated","红黑榜改了一条：原来是「"+before+"」，改成「"+summary+"」");
+  ui.notice={kind:"success",text:"改好了："+summary};
+ }
+ ui.personFormOpen=false;ui.editingPersonId=null;ui.personFormError="";
+ saveState();render("people-list");
+}
+function submitSettings(){
+ var sf=ui.settingsForm;
+ var targetCents=parseYuanToCents(sf.targetYuan);
+ var perHourCents=parseYuanToCents(sf.pricePerHourYuan);
+ var defaultUnitPriceCents=perHourCents===null?null:Math.round(perHourCents/2);
+ var dailyHours=Number(sf.dailyHours);
+ var daily=Math.round(dailyHours*2);
+ if(targetCents===null||targetCents<1){ui.settingsError="目标金额没填对，填一个大于 0 的金额，像 60 这样。";render();return;}
+ if(defaultUnitPriceCents===null){ui.settingsError="自定义单默认单价没填对，填每小时的价格，像 35 这样。";render();return;}
+ if(!isFinite(dailyHours)||daily<1||daily>48||Math.abs(dailyHours*2-daily)>0.001){ui.settingsError="每天测算时长填 0.5 到 24 小时，像 1 或 1.5 这样。";render();return;}
+ var before=DB.settings;
+ logEvent("settings","改了设置：目标 "+yuan(before.targetCents)+"→"+yuan(targetCents)
+  +"，自定义单默认单价 "+yuan(before.defaultUnitPriceCents*2)+"→"+yuan(defaultUnitPriceCents*2)+"/小时"
+  +"，每天测算 "+fmtDuration(before.dailyUnits)+"→"+fmtDuration(daily));
+ DB.settings={targetCents:targetCents,defaultUnitPriceCents:defaultUnitPriceCents,dailyUnits:daily};
+ ui.settingsError="";ui.dailyOverride=null;
+ ui.notice={kind:"success",text:"设置已保存：目标 "+yuan(targetCents)+"，自定义单默认单价 "+yuan(defaultUnitPriceCents*2)+"/小时，每天按 "+fmtDuration(daily)+"测算。"};
+ saveState();render();
+}
+
+document.addEventListener("click",function(e){
+ var btn=e.target.closest?e.target.closest("[data-act]"):null;
+ if(!btn)return;
+ var act=btn.getAttribute("data-act"),v=btn.getAttribute("data-v");
+ var dailyUnits=ui.dailyOverride!==null?ui.dailyOverride:DB.settings.dailyUnits;
+ switch(act){
+  case "add-order":openAddForm();break;
+  case "close-form":ui.formOpen=false;ui.editingId=null;render();break;
+  case "close-notice":ui.notice=null;render();break;
+  case "jump":var el=document.getElementById(v);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});break;
+  case "group":ui.selectedGroup=v;render();break;
+  case "type":var def=orderTypeDef(v);if(def)selectOrderType(def);break;
+  case "variant":selectVariant(v);break;
+  case "dur-minus":updateDuration(-1);break;
+  case "dur-plus":updateDuration(1);break;
+  case "review":ui.form.goodReview=v;render();break;
+  case "recalc":ui.takeHomeManual=false;var c=formCalc();if(c.gross!==null)ui.form.takeHomeYuan=String(expectedFromShareCents(c.gross)/100);render();break;
+  case "edit-order":var o=findOrder(Number(v));if(o)openEditForm(o);break;
+  case "ask-delete-order":ui.confirmDeleteId=Number(v);render();break;
+  case "cancel-delete-order":ui.confirmDeleteId=null;render();break;
+  case "delete-order":
+   var od=findOrder(Number(v));
+   if(od){od.deletedAt=new Date().toISOString();var s=describeOrder(od);
+    logEvent("deleted","删了一单（可在已删除记录里恢复）："+s);
+    ui.notice={kind:"info",text:"已删掉一单："+s+"。它在下方「已删除记录」里，点恢复就能回来。"};}
+   ui.confirmDeleteId=null;saveState();render();break;
+  case "restore-order":
+   var orr=findOrder(Number(v));
+   if(orr){orr.deletedAt=null;var s2=describeOrder(orr);
+    logEvent("restored","恢复了一单："+s2);
+    ui.notice={kind:"success",text:"恢复了："+s2+"，已重新计入累计。"};}
+   saveState();render();break;
+  case "toggle-redlines":ui.showRedlines=!ui.showRedlines;render();break;
+  case "toggle-compensation":ui.showCompensation=!ui.showCompensation;render();break;
+  case "toggle-prices":ui.showPriceTable=!ui.showPriceTable;render();break;
+  case "toggle-deleted":ui.showDeleted=!ui.showDeleted;render();break;
+  case "toggle-events":ui.showEvents=!ui.showEvents;render();break;
+  case "toggle-deleted-people":ui.showDeletedPeople=!ui.showDeletedPeople;render();break;
+  case "toggle-settings":
+   if(!ui.showSettings){
+    ui.settingsForm={targetYuan:String(DB.settings.targetCents/100),
+     pricePerHourYuan:String(DB.settings.defaultUnitPriceCents*2/100),
+     dailyHours:String(DB.settings.dailyUnits/2)};
+    ui.settingsError="";
+   }
+   ui.showSettings=!ui.showSettings;render();break;
+  case "daily-minus":ui.dailyOverride=Math.max(1,dailyUnits-1);render();break;
+  case "daily-plus":ui.dailyOverride=Math.min(48,dailyUnits+1);render();break;
+  case "add-person":openAddPerson(v);break;
+  case "edit-person":var p=findPerson(Number(v));if(p)openEditPerson(p);break;
+  case "close-person-form":ui.personFormOpen=false;ui.editingPersonId=null;render();break;
+  case "person-cat":ui.personForm.category=v;render();break;
+  case "ask-delete-person":ui.confirmDeletePersonId=Number(v);render();break;
+  case "cancel-delete-person":ui.confirmDeletePersonId=null;render();break;
+  case "delete-person":
+   var pd=findPerson(Number(v));
+   if(pd){pd.deletedAt=new Date().toISOString();var ps=describePerson(pd);
+    logEvent("deleted","红黑榜删了一条（可在已删除里恢复）："+ps);
+    ui.notice={kind:"info",text:"已从红黑榜删掉："+ps+"。它在红黑榜下方「已删除」里，点恢复就能回来。"};}
+   ui.confirmDeletePersonId=null;saveState();render();break;
+  case "restore-person":
+   var pr=findPerson(Number(v));
+   if(pr){pr.deletedAt=null;var ps2=describePerson(pr);
+    logEvent("restored","红黑榜恢复了一条："+ps2);
+    ui.notice={kind:"success",text:"恢复到红黑榜了："+ps2};}
+   saveState();render();break;
+ }
+});
+
+document.addEventListener("input",function(e){
+ var t=e.target;
+ if(t.hasAttribute&&t.hasAttribute("data-field")){
+  var field=t.getAttribute("data-field");
+  ui.form[field]=t.value;
+  if(field==="takeHomeYuan"){
+   ui.takeHomeManual=true;
+   var box=document.getElementById("calcbox");if(box)box.innerHTML=calcBoxHTML();
+  }else if(field==="priceYuan"&&!ui.takeHomeManual){
+   var c=formCalc();
+   if(c.gross!==null){
+    ui.form.takeHomeYuan=String(expectedFromShareCents(c.gross)/100);
+    var th=document.getElementById("order-takehome");if(th)th.value=ui.form.takeHomeYuan;
+   }
+   var box2=document.getElementById("calcbox");if(box2)box2.innerHTML=calcBoxHTML();
+  }
+ }else if(t.hasAttribute&&t.hasAttribute("data-pfield")){
+  ui.personForm[t.getAttribute("data-pfield")]=t.value;
+ }else if(t.hasAttribute&&t.hasAttribute("data-sfield")){
+  ui.settingsForm[t.getAttribute("data-sfield")]=t.value;
+ }
+});
+
+document.addEventListener("submit",function(e){
+ e.preventDefault();
+ if(e.target.id==="orderFormEl")submitOrder();
+ else if(e.target.id==="personFormEl")submitPerson();
+ else if(e.target.id==="settingsFormEl")submitSettings();
+});
+
+render();
+</script>
+</body>
+</html>
